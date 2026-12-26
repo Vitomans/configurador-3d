@@ -13,8 +13,8 @@ import type { NombreVista } from "@/lib/vistas";
 type EstadoConfigurador = {
   configuracion: Configuracion;
   texto: string; // el texto del talón, ya limpio ("" si no lleva)
-  parteActiva: ParteId; // la parte que se está editando en el panel
-  vista: NombreVista; // lo que muestra la cámara: la parte activa, o el talón mientras se escribe
+  parteActiva: ParteId; // la parte que se está editando
+  vista: NombreVista; // lo que muestra la cámara (ver vistaDe): la parte activa, o el talón mientras se escribe
   talla: Talla | null; // null hasta que la persona elige una
   faltaTalla: boolean; // true si apretó "Agregar al carrito" sin elegir talla
   elegirParte: (parte: ParteId) => void;
@@ -32,7 +32,7 @@ type EstadoConfigurador = {
   sacarFoto: () => string | null;
 };
 
-// Estado compartido entre el panel y el visor 3D. Cualquier componente puede leerlo
+// Estado compartido entre las opciones y el visor 3D. Cualquier componente puede leerlo
 // con useConfigurador(...) sin tener que pasarlo de componente en componente (props).
 export const useConfigurador = create<EstadoConfigurador>()((set) => ({
   configuracion: CONFIGURACION_INICIAL,
@@ -42,7 +42,7 @@ export const useConfigurador = create<EstadoConfigurador>()((set) => ({
   talla: null,
   faltaTalla: false,
 
-  // La cámara va a mostrar la parte elegida
+  // La cámara vuelve a la vista donde se ven todas las partes
   elegirParte: (parte) => set({ parteActiva: parte, vista: parte }),
 
   // El estado no se modifica: se crea una copia con el cambio (inmutabilidad).
@@ -66,7 +66,7 @@ export const useConfigurador = create<EstadoConfigurador>()((set) => ({
   // Lo escrito se guarda limpio: en mayúsculas, sin signos y con 3 caracteres como máximo
   cambiarTexto: (texto) => set({ texto: limpiarTexto(texto) }),
 
-  // La cámara va al talón, donde se ve el texto. La parte activa del panel no cambia
+  // La cámara va al talón, donde se ve el texto. La parte activa no cambia
   mirarElTalon: () => set({ vista: "talon" }),
 
   cargarDiseno: (configuracion, texto) => set({ configuracion, texto }),

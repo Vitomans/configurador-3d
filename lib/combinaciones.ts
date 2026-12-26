@@ -2,9 +2,8 @@ import {
   CONFIGURACION_INICIAL,
   PARTES,
   type AcabadoId,
-  type ColorId,
   type Configuracion,
-} from "@/lib/opciones";
+} from "./opciones.ts";
 
 /**
  * Combinaciones listas: diseños completos que se aplican con un clic,
@@ -66,10 +65,11 @@ export function sonIguales(a: Configuracion, b: Configuracion) {
   );
 }
 
-// Los colores de un diseño, sin repetir y en el orden de las partes. Son los
-// circulitos que se muestran al lado del nombre de cada combinación
-export function coloresDe(configuracion: Configuracion): ColorId[] {
-  return [...new Set(PARTES.map(({ id }) => configuracion[id].color))];
+// La foto de una combinación, por ejemplo "/combinaciones/clasica.webp". Las arma npm run capas.
+// normalize separa las tildes de sus letras, y replace las quita
+export function rutaDeFoto({ nombre }: Combinacion): string {
+  const archivo = nombre.toLowerCase().normalize("NFD").replace(/[^a-z]/g, "");
+  return `/combinaciones/${archivo}.webp`;
 }
 
 // Cuántas partes salen brillantes al azar: 1 de cada 4, para que se vea el acabado

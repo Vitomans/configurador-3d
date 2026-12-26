@@ -12,7 +12,7 @@ import type { AcabadoId, ColorId, ParteId } from "./opciones";
 export const CARPETA_CAPAS = "assets/capas";
 
 // Todas las capas miden lo mismo y se ven desde la misma cámara, así calzan justo
-export const TAMAÑO_CAPAS = { ancho: 600, alto: 478 };
+export const TAMAÑO_CAPAS = { ancho: 600, alto: 368 };
 
 // Lo que no es de ninguna parte y no cambia de color: el forro y la sombra en el suelo.
 // Va debajo de las demás capas

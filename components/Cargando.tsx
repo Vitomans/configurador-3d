@@ -1,5 +1,5 @@
 // Aviso sobre el visor mientras se descarga el modelo 3D. No tiene fondo propio:
-// se ve el fondo de estudio del visor (ver app/page.tsx).
+// se ve el fondo de la página (ver Configurador.tsx).
 // Es HTML normal (no va dentro del <Canvas>), así se ve desde el primer momento,
 // incluso antes de que termine de cargar JavaScript.
 export default function Cargando() {

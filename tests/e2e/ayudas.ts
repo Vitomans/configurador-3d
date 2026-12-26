@@ -19,6 +19,25 @@ export async function elegir(page: Page, nombre: string) {
   await expect(opcion(page, nombre)).toBeChecked();
 }
 
+// Los colores y el acabado de una parte. En el computador están las cinco a la vista
+export const etiqueta = (page: Page, parte: string) => page.getByRole("group", { name: parte, exact: true });
+
+// Una opción de una parte, como el "Negro" de la suela: varias partes tienen colores con el mismo nombre
+export const opcionDe = (page: Page, parte: string, nombre: string) =>
+  etiqueta(page, parte).getByRole("radio", { name: nombre, exact: true });
+
+// Deja a la vista los colores de una parte. En el computador ya lo están; en el celular se elige
+// primero la parte en la fila de arriba
+export async function mostrarParte(page: Page, parte: string) {
+  if (await etiqueta(page, "Parte").isVisible()) await elegir(page, parte);
+}
+
+export async function elegirDe(page: Page, parte: string, nombre: string) {
+  await mostrarParte(page, parte);
+  await etiqueta(page, parte).locator("label", { has: opcion(page, nombre) }).click();
+  await expect(opcionDe(page, parte, nombre)).toBeChecked();
+}
+
 export const visor = (page: Page) => page.getByRole("region", { name: "Vista 3D de la zapatilla" });
 
 // Una foto chica del centro del visor, donde está la zapatilla. Es chica para que sea rápida:

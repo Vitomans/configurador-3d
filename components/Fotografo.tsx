@@ -1,7 +1,8 @@
 import { useEffect } from "react";
 import { useThree, type RootState } from "@react-three/fiber";
 import { PerspectiveCamera, Vector2 } from "three";
-import { VISTA_DE_FOTO_CON_TEXTO, VISTAS } from "@/lib/vistas";
+import { colorDeFondo } from "@/lib/fondo";
+import { VISTA_DE_FOTO, VISTA_DE_FOTO_CON_TEXTO } from "@/lib/vistas";
 import { useConfigurador } from "@/store/useConfigurador";
 
 // El tamaño de la foto, en píxeles: cuadrada, como las fotos de Instagram, y del mismo
@@ -13,11 +14,11 @@ const ALTO = 1080;
 const CALIDAD = 0.9;
 
 // Saca una foto de la zapatilla y la devuelve como imagen JPG en un data URL (la imagen escrita como texto)
-function fotografiar({ gl, scene, camera }: RootState, conTexto: boolean) {
-  // Una cámara solo para la foto, en la vista de toda la zapatilla (o desde atrás, si lleva texto,
+function fotografiar({ gl, scene, camera }: RootState, conTexto: boolean, colorFondo: string) {
+  // Una cámara solo para la foto, en diagonal desde la punta (o desde atrás, si lleva texto,
   // para que se vea). Así la foto sale igual aunque la persona esté mirando la suela de cerca
   const camaraDeFoto = new PerspectiveCamera(40, ANCHO / ALTO);
-  const { posicion, objetivo } = conTexto ? VISTA_DE_FOTO_CON_TEXTO : VISTAS.cuerpo;
+  const { posicion, objetivo } = conTexto ? VISTA_DE_FOTO_CON_TEXTO : VISTA_DE_FOTO;
   camaraDeFoto.position.set(...posicion);
   camaraDeFoto.lookAt(...objetivo);
 
@@ -30,16 +31,12 @@ function fotografiar({ gl, scene, camera }: RootState, conTexto: boolean) {
   gl.render(scene, camaraDeFoto);
 
   // El canvas 3D es transparente, así que la foto se arma en otro canvas (2D):
-  // primero el fondo de estudio, el mismo degradado del visor, y encima la zapatilla
+  // primero el fondo, del mismo color que la página, y encima la zapatilla
   const foto = document.createElement("canvas");
   foto.width = ANCHO;
   foto.height = ALTO;
   const dibujo = foto.getContext("2d")!;
-  const fondo = dibujo.createRadialGradient(ANCHO / 2, ALTO * 0.45, 0, ANCHO / 2, ALTO * 0.45, ANCHO * 0.75);
-  fondo.addColorStop(0, "#ffffff");
-  fondo.addColorStop(0.55, "#f3f0eb");
-  fondo.addColorStop(1, "#e6e0d7");
-  dibujo.fillStyle = fondo;
+  dibujo.fillStyle = colorFondo;
   dibujo.fillRect(0, 0, ANCHO, ALTO);
   dibujo.drawImage(gl.domElement, 0, 0);
 
@@ -50,7 +47,7 @@ function fotografiar({ gl, scene, camera }: RootState, conTexto: boolean) {
   gl.render(scene, camera);
 
   // En JPG y no en PNG: la foto tiene fondo, así que no necesita transparencia, y el PNG tardaba
-  // casi un segundo en armarse (el degradado se comprime mal). El JPG tarda unos 20 ms y pesa ~100 KB
+  // casi un segundo en armarse. El JPG tarda unos 20 ms y pesa ~100 KB
   return foto.toDataURL("image/jpeg", CALIDAD);
 }
 
@@ -65,7 +62,10 @@ export default function Fotografo() {
 
   useEffect(() => {
     useConfigurador.setState({
-      sacarFoto: () => fotografiar(get(), useConfigurador.getState().texto !== ""),
+      sacarFoto: () => {
+        const { texto, configuracion } = useConfigurador.getState();
+        return fotografiar(get(), texto !== "", colorDeFondo(configuracion));
+      },
     });
     // Si el visor desaparece, ya no hay foto
     return () => useConfigurador.setState({ sacarFoto: () => null });

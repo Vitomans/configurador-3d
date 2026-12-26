@@ -7,7 +7,7 @@ test("el texto del talón se ve en la zapatilla, suma al precio y va en el link"
   await abrir(page);
 
   // Al tocar el campo, la cámara va al talón. Se espera a que quede quieta para sacar la foto
-  const campo = page.getByLabel("Texto en el talón");
+  const campo = page.getByLabel(/Texto en el talón/);
   await campo.click();
   await expect.poll(() => estaQuieta(page), ESPERA).toBe(true);
   const sinTexto = await fotoDelCentro(page);

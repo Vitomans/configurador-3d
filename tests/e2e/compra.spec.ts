@@ -8,7 +8,7 @@ test("sin talla no se agrega; con talla muestra el resumen con la foto del dise�
   test.slow();
   // El texto viene en minúsculas en el link: la página lo muestra en mayúsculas
   await abrir(page, "/?cuerpo=rojo&suela=caramelo&acabado-suela=brillante&texto=vm");
-  await expect(page.getByLabel("Texto en el talón")).toHaveValue("VM");
+  await expect(page.getByLabel(/Texto en el talón/)).toHaveValue("VM");
   const resumen = page.getByRole("dialog", { name: "Tu pedido" });
 
   // Sin talla: avisa, lleva el foco a las tallas y no abre el resumen

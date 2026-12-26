@@ -1,8 +1,10 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   COMBINACIONES,
-  coloresDe,
   combinacionAlAzar,
+  rutaDeFoto,
   sonIguales,
 } from "@/lib/combinaciones";
 import { CONFIGURACION_INICIAL, PARTES, type Configuracion } from "@/lib/opciones";
@@ -47,9 +49,14 @@ describe("sonIguales", () => {
   });
 });
 
-describe("coloresDe", () => {
-  it("da los colores del diseño sin repetir, en el orden de las partes", () => {
-    expect(coloresDe(CONFIGURACION_INICIAL)).toEqual(["azul-marino", "blanco", "naranjo"]);
+describe("rutaDeFoto", () => {
+  it("es el nombre en minúsculas y sin tildes", () => {
+    expect(rutaDeFoto(COMBINACIONES[1])).toBe("/combinaciones/clasica.webp");
+  });
+
+  // Si falla, hay que volver a sacar las fotos: npm run capas
+  it.each(COMBINACIONES)("la foto de $nombre existe", (combinacion) => {
+    expect(existsSync(join("public", rutaDeFoto(combinacion)))).toBe(true);
   });
 });
 

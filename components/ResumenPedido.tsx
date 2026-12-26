@@ -15,7 +15,7 @@ type Props = {
 };
 
 const estiloBotonSecundario =
-  "flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-full border border-stone-300 px-3 py-2.5 text-sm font-medium whitespace-nowrap transition-colors hover:border-stone-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
+  "flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-md border border-stone-300 px-3 py-2.5 text-sm font-medium whitespace-nowrap transition-colors hover:border-stone-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
 
 /**
  * El resumen del pedido: la foto del diseño, el color y el acabado de cada parte, el texto
@@ -141,7 +141,7 @@ export default function ResumenPedido({ abierto, foto, alCerrar }: Props) {
             <button
               type="button"
               onClick={cerrar}
-              className="basis-full cursor-pointer rounded-full bg-stone-900 px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-stone-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
+              className="basis-full cursor-pointer rounded-md bg-stone-900 px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-stone-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
             >
               Seguir diseñando
             </button>

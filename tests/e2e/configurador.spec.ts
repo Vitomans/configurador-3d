@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { abrir, elegir, opcion, precio } from "./ayudas";
+import { abrir, elegirDe, mostrarParte, opcionDe, precio } from "./ayudas";
 
 // Lo que recibió navigator.share. El test lo reemplaza para ver qué le llegó,
 // sin abrir el menú de compartir de verdad
@@ -20,11 +20,10 @@ test("cambia colores y acabados, actualiza el precio y el link", async ({ page, 
   await abrir(page);
   await expect(precio(page)).toHaveText("US$ 120");
 
-  await elegir(page, "Suela");
-  await elegir(page, "Caramelo (+US$ 10)");
+  await elegirDe(page, "Suela", "Caramelo (+US$ 10)");
   await expect(precio(page)).toHaveText("US$ 130");
 
-  await elegir(page, "Brillante (+US$ 8)");
+  await elegirDe(page, "Suela", "Brillante (+US$ 8)");
   await expect(precio(page)).toHaveText("US$ 138");
 
   // El link de la barra de direcciones guarda el diseño
@@ -46,18 +45,18 @@ test("abre un link compartido con el mismo diseño", async ({ page }) => {
   await abrir(page, "/?cuerpo=rojo&suela=caramelo&acabado-suela=brillante");
 
   await expect(precio(page)).toHaveText("US$ 138");
-  await expect(opcion(page, "Rojo")).toBeChecked();
+  await expect(opcionDe(page, "Cuerpo", "Rojo")).toBeChecked();
 
-  await elegir(page, "Suela");
-  await expect(opcion(page, "Caramelo (+US$ 10)")).toBeChecked();
-  await expect(opcion(page, "Brillante (+US$ 8)")).toBeChecked();
+  await mostrarParte(page, "Suela");
+  await expect(opcionDe(page, "Suela", "Caramelo (+US$ 10)")).toBeChecked();
+  await expect(opcionDe(page, "Suela", "Brillante (+US$ 8)")).toBeChecked();
 });
 
 test("ignora los valores del link que no existen", async ({ page }) => {
   await abrir(page, "/?cuerpo=morado&acabado-suela=dorado");
 
   await expect(precio(page)).toHaveText("US$ 120");
-  await expect(opcion(page, "Azul marino")).toBeChecked();
+  await expect(opcionDe(page, "Cuerpo", "Azul marino")).toBeChecked();
 });
 
 test("la página no se desplaza y el precio siempre se ve", async ({ page }) => {

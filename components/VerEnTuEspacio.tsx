@@ -141,7 +141,7 @@ export default function VerEnTuEspacio() {
         type="button"
         onClick={verEnTuEspacio}
         disabled={preparando || estado !== "apagada"}
-        className="absolute top-3 left-3 flex cursor-pointer items-center gap-2 rounded-full bg-white/85 px-4 py-2 text-sm font-medium shadow-sm ring-1 ring-stone-900/10 backdrop-blur transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-wait disabled:opacity-70"
+        className="flex cursor-pointer whitespace-nowrap max-lg:absolute max-lg:bottom-2 max-lg:left-1/2 max-lg:-translate-x-1/2 items-center gap-2 rounded-md bg-white/70 px-3 py-2 text-sm font-medium ring-1 ring-stone-900/15 transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-wait disabled:opacity-70"
       >
         <IconoRealidadAumentada />
         {preparando ? "Preparando…" : "Ver en tu espacio"}
@@ -150,7 +150,7 @@ export default function VerEnTuEspacio() {
       {/* Lo que se ve encima de la cámara en Android (el "DOM overlay" de WebXR): durante la
           sesión, el navegador la muestra a pantalla completa. Existe siempre, vacía y sin tapar
           nada, porque hay que entregarla al pedir la sesión */}
-      <div ref={capa} className="pointer-events-none absolute inset-0">
+      <div ref={capa} className="pointer-events-none fixed inset-0 z-30">
         {estado !== "apagada" && (
           <div className="flex h-full flex-col items-center justify-between p-4 pb-8">
             {/* Mientras se abre la cámara todavía no hay sesión de la que salir */}

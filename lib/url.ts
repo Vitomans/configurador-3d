@@ -37,8 +37,8 @@ export function configuracionAParametros(configuracion: Configuracion, texto = "
 }
 
 /**
- * Lee el texto del talón que viene en el link. Pasa por el mismo filtro que el campo del
- * panel: "texto=v.m" queda en "VM", y si no queda nada, la zapatilla va sin texto.
+ * Lee el texto del talón que viene en el link. Pasa por el mismo filtro que el campo de la
+ * página: "texto=v.m" queda en "VM", y si no queda nada, la zapatilla va sin texto.
  */
 export function parametrosATexto(parametros: URLSearchParams): string {
   return limpiarTexto(parametros.get(PARAMETRO_TEXTO) ?? "");

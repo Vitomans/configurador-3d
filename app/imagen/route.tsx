@@ -5,6 +5,7 @@ import type { NextRequest } from "next/server";
 import { Huella } from "@/components/Logo";
 import { CAPA_BASE, CARPETA_CAPAS, TAMAÑO_CAPAS, nombreDeCapa } from "@/lib/capas";
 import { leerDiseno, TAMAÑO_IMAGEN } from "@/lib/compartir";
+import { colorDeFondo } from "@/lib/fondo";
 import { COLORES, PARTES } from "@/lib/opciones";
 import { calcularPrecio, formatearPrecio } from "@/lib/precio";
 import { colorDelTexto } from "@/lib/texto";
@@ -69,29 +70,13 @@ export async function GET(request: NextRequest) {
         height: "100%",
         display: "flex",
         position: "relative",
-        // El mismo fondo de estudio del visor
-        backgroundImage: "radial-gradient(circle at 70% 50%, #ffffff 0%, #f3f0eb 50%, #e6e0d7 100%)",
+        // El mismo fondo de la página: un tono claro del color del cuerpo
+        backgroundColor: colorDeFondo(configuracion),
         color: TINTA,
         fontFamily: "Archivo",
         padding: "56px 64px",
       }}
     >
-      {/* El nombre gigante y casi transparente detrás de la zapatilla, como en la página */}
-      <span
-        style={{
-          position: "absolute",
-          left: 0,
-          right: 0,
-          top: 200,
-          display: "flex",
-          justifyContent: "center",
-          fontSize: 250,
-          color: "rgba(28, 25, 23, 0.05)",
-        }}
-      >
-        PISADA
-      </span>
-
       <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: 560 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
           <Huella tamaño={60} />
@@ -157,7 +142,7 @@ export async function GET(request: NextRequest) {
           alt=""
           width={TAMAÑO_CAPAS.ancho}
           height={TAMAÑO_CAPAS.alto}
-          style={{ position: "absolute", right: 20, top: 84 }}
+          style={{ position: "absolute", right: 20, top: 136 }}
         />
       ))}
     </div>,

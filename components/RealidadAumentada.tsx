@@ -16,8 +16,8 @@ import { escalaReal, TALLA_DE_MUESTRA } from "@/lib/realidadAumentada";
 import { useConfigurador } from "@/store/useConfigurador";
 import { FUNCIONES_SIN_3D, useRealidadAumentada } from "@/store/useRealidadAumentada";
 
-// La zapatilla se gira para que la persona la vea en diagonal desde la punta, como en el visor
-// (VISTAS.cuerpo): así se ven el costado y la punta. Es el ángulo de la dirección (1, 0, 1)
+// La zapatilla se gira para que la persona la vea en diagonal desde la punta, como en la foto
+// del pedido (VISTA_DE_FOTO): así se ven el costado y la punta. Es el ángulo de la dirección (1, 0, 1)
 // del modelo, que va de la zapatilla hacia la cámara del visor
 const ANGULO_DE_LA_VISTA = Math.PI / 4;
 

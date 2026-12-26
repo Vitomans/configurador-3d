@@ -34,7 +34,7 @@ describe("parametrosATexto", () => {
     expect(leerTexto(configuracionAParametros(CONFIGURACION_INICIAL, "Ñ10"))).toBe("Ñ10");
   });
 
-  it("limpia el texto igual que el campo del panel", () => {
+  it("limpia el texto igual que el campo de la página", () => {
     expect(leerTexto("texto=v.m")).toBe("VM");
     expect(leerTexto("texto=abcdef")).toBe("ABC");
     // Un link con código no se ejecuta: quedan solo sus letras

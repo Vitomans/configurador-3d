@@ -4,11 +4,12 @@
  * las fotos desde la misma página:
  *
  * 1. Abre la página con el diseño inicial y una vez por cada color y acabado de cada parte,
- *    siempre con la misma cámara (con "reducir movimiento", sin entrada ni giro).
+ *    siempre con la misma cámara (con "reducir movimiento", sin entrada).
  * 2. Compara cada foto con la del diseño inicial: los píxeles que cambian cuando cambia el
  *    color del cuerpo son del cuerpo. Así sabe de qué parte es cada píxel.
  * 3. Guarda una capa por foto, solo con los píxeles de su parte, y una capa base con lo que
  *    no es de ninguna parte (el forro y la sombra en el suelo).
+ * 4. Con las capas arma la foto de cada combinación lista (public/combinaciones/).
  *
  * Uso: con la página abierta en localhost:3000 (mejor la versión compilada: npm run build
  * y npm start), npm run capas. Hay que volver a correrlo si cambia el catálogo o el modelo.
@@ -18,6 +19,7 @@ import { join } from "node:path";
 import { chromium, type Browser } from "@playwright/test";
 import sharp, { type Region } from "sharp";
 import { CAPA_BASE, CARPETA_CAPAS, TAMAÑO_CAPAS, nombreDeCapa } from "../lib/capas.ts";
+import { COMBINACIONES, rutaDeFoto } from "../lib/combinaciones.ts";
 import { ACABADOS, PARTES, type AcabadoId, type ColorId, type ParteId } from "../lib/opciones.ts";
 
 const PAGINA = "http://localhost:3000";
@@ -38,11 +40,12 @@ async function sacarFoto(navegador: Browser, parametros: string): Promise<Buffer
   });
   await pagina.goto(`${PAGINA}/?${parametros}`);
   await pagina.getByText("Cargando zapatilla…").waitFor({ state: "hidden", timeout: 60_000 });
-  // El canvas 3D es transparente: se quitan los fondos de atrás y todo lo que va encima del visor
-  // (el nombre gigante, la ayuda, "Compartir"). nextjs-portal es el botón del modo desarrollo
+  // El canvas 3D es transparente: se quitan los fondos de atrás y todo lo que no es el canvas
+  // (las etiquetas, las líneas, los botones). nextjs-portal es el botón del modo desarrollo
   await pagina.addStyleTag({
     content: `html, body, main, section { background: transparent !important }
-      section > :not(:has(canvas)), nextjs-portal { visibility: hidden !important }`,
+      body *, nextjs-portal { visibility: hidden !important }
+      canvas { visibility: visible !important }`,
   });
   await pagina.waitForTimeout(500);
   const foto = await pagina.locator("canvas").screenshot({ omitBackground: true });
@@ -88,20 +91,42 @@ async function guardarCapa(pixeles: Buffer, esDeLaCapa: (pixel: number) => boole
     .toFile(join(CARPETA_CAPAS, archivo));
 }
 
+// Arma la foto de cada combinación: las capas de sus partes, una encima de otra, en chico.
+// Así la página baja una imagen por combinación y no seis
+async function guardarCombinaciones() {
+  await mkdir("public/combinaciones", { recursive: true });
+  for (const combinacion of COMBINACIONES) {
+    const capas = PARTES.map(({ id }) => {
+      const { color, acabado } = combinacion.configuracion[id];
+      return { input: join(CARPETA_CAPAS, nombreDeCapa(id, color, acabado)) };
+    });
+    // Primero se juntan en tamaño grande y después se achican: sharp achica antes de juntar
+    const entera = await sharp(join(CARPETA_CAPAS, CAPA_BASE)).composite(capas).png().toBuffer();
+    // El doble de los 80 px que mide en la página, para las pantallas de doble densidad
+    await sharp(entera).resize(160).webp({ quality: 85 }).toFile(join("public", rutaDeFoto(combinacion)));
+  }
+}
+
 async function main() {
-  const navegador = await chromium.launch();
+  // En Windows, el 3D se dibuja con la tarjeta de video: con el procesador tarda 16 minutos
+  const conTarjeta = ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"];
+  const navegador = await chromium.launch({ args: process.platform === "win32" ? conTarjeta : [] });
 
   // 1. La foto del diseño inicial, y dónde está la zapatilla en ella (sharp recorta los bordes
   //    transparentes y dice cuánto recortó). Ese recorte se usa en todas las fotos
   console.log("Foto del diseño inicial...");
   const fotoInicial = await sacarFoto(navegador, "");
   const { info } = await sharp(fotoInicial).trim().toBuffer({ resolveWithObject: true });
+  // sharp cuenta como borde lo más suave de la sombra: se deja un margen a los lados y abajo, para
+  // que se apague de a poco y no termine en un corte recto
+  const margen = { lados: 90, abajo: 70 };
   const recorte = {
-    left: -(info.trimOffsetLeft ?? 0),
+    left: -(info.trimOffsetLeft ?? 0) - margen.lados,
     top: -(info.trimOffsetTop ?? 0),
-    width: info.width,
-    height: info.height,
+    width: info.width + 2 * margen.lados,
+    height: info.height + margen.abajo,
   };
+  console.log(`El recorte mide ${recorte.width} × ${recorte.height}`);
   const inicial = await ajustar(fotoInicial, recorte);
 
   // Todo depende de que la página dibuje siempre los mismos píxeles con el mismo diseño.
@@ -149,6 +174,8 @@ async function main() {
       nombreDeCapa(foto.parte, foto.color, foto.acabado),
     );
   }
+
+  await guardarCombinaciones();
 
   for (const parte of PARTES) {
     const pixeles = dueño.filter((cual) => cual === parte.id).length;

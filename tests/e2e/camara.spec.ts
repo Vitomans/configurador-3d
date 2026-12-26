@@ -1,56 +1,77 @@
-import { expect, test } from "@playwright/test";
-import { abrir, elegir, ESPERA, estaQuieta, fotoDelCentro, seVeIgualQue, visor } from "./ayudas";
+import { expect, test, type Page } from "@playwright/test";
+import { abrir, elegirDe, ESPERA, estaQuieta, fotoDelCentro, seVeIgualQue, visor } from "./ayudas";
 
-test("la zapatilla gira sola hasta que la tocas", async ({ page }) => {
-  await abrir(page);
-
-  // Primero entra la cámara y después la zapatilla gira sola: no está quieta
-  expect(await estaQuieta(page)).toBe(false);
-
-  // Arrastrar un poco sobre el visor, como al girarla con el mouse
+// Arrastra sobre el visor, como al girar la zapatilla con el mouse
+async function girar(page: Page, cuanto: number) {
   const caja = (await visor(page).boundingBox())!;
-  await page.mouse.move(caja.x + caja.width * 0.3, caja.y + caja.height * 0.5);
+  const y = caja.y + caja.height * 0.5;
+  await page.mouse.move(caja.x + caja.width * 0.4, y);
   await page.mouse.down();
-  await page.mouse.move(caja.x + caja.width * 0.4, caja.y + caja.height * 0.5, { steps: 5 });
+  await page.mouse.move(caja.x + caja.width * (0.4 + cuanto), y, { steps: 5 });
   await page.mouse.up();
+}
 
-  // La cámara frena suave y después queda quieta: ya no gira sola
-  await expect.poll(() => estaQuieta(page), ESPERA).toBe(true);
-});
+const linea = (page: Page, parte: string) => page.locator(`svg [data-parte=${parte}]`);
+const opacidad = async (page: Page, parte: string) => Number(await linea(page, parte).getAttribute("opacity"));
 
-test("con 'reducir movimiento' la zapatilla no se mueve sola", async ({ page }) => {
+// En qué píxel está el punto de cada parte. Dice dónde quedó la cámara sin sacar fotos, que sin
+// tarjeta de video pueden tardar varios segundos en un visor tan grande como el del computador
+const puntos = (page: Page) =>
+  page.locator("svg [data-parte] circle:first-of-type").evaluateAll((circulos) =>
+    circulos.map((c) => `${Math.round(Number(c.getAttribute("cx")))},${Math.round(Number(c.getAttribute("cy")))}`).join(" "),
+  );
+
+// Espera a que los puntos dejen de moverse y devuelve dónde quedaron
+async function esperarLaCamara(page: Page) {
+  await expect
+    .poll(async () => {
+      const antes = await puntos(page);
+      await page.waitForTimeout(700);
+      return (await puntos(page)) === antes;
+    }, ESPERA)
+    .toBe(true);
+  return puntos(page);
+}
+
+test("la cámara entra y queda quieta, con todas las partes a la vista", async ({ page }) => {
+  await abrir(page);
+  // No gira sola: si girara, los puntos nunca dejarían de moverse
+  const conViaje = await esperarLaCamara(page);
+  for (const parte of ["cuerpo", "franjas", "suela", "cordones", "detalles"]) {
+    expect(await opacidad(page, parte), parte).toBe(1);
+  }
+
+  // Con 'reducir movimiento' llega al mismo lugar, sin viaje
   await page.emulateMedia({ reducedMotion: "reduce" });
   await abrir(page);
-
-  // La zapatilla queda quieta: no gira sola
-  await expect.poll(() => estaQuieta(page), ESPERA).toBe(true);
+  expect(await esperarLaCamara(page)).toBe(conViaje);
 });
 
-test("al elegir una parte, la cámara va a mostrarla y deja de girar", async ({ page }) => {
-  await abrir(page);
-  expect(await estaQuieta(page)).toBe(false);
-
-  // La cámara viaja hasta la suela y se queda ahí: la zapatilla ya no gira sola
-  await elegir(page, "Suela");
-  await expect.poll(() => estaQuieta(page), ESPERA).toBe(true);
-});
-
-test("cada parte tiene su vista y al volver al cuerpo se ve igual que al principio", async ({ page }) => {
-  // Con 'reducir movimiento' la cámara salta de una vista a otra, sin viaje: así las fotos son exactas
+test("al girar la zapatilla, las líneas de las partes que quedan atrás se atenúan", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await abrir(page);
-  await expect.poll(() => estaQuieta(page), ESPERA).toBe(true);
-  const alPrincipio = await fotoDelCentro(page);
+  const alPrincipio = await esperarLaCamara(page);
 
-  // Se compara cuando la zapatilla queda quieta: el destello de la suela también cambia
-  // la foto, aunque la cámara no se mueva
-  await elegir(page, "Suela");
-  await expect.poll(() => estaQuieta(page), ESPERA).toBe(true);
-  expect(await seVeIgualQue(page, alPrincipio)).toBe(false);
+  await girar(page, 0.35);
+  await expect.poll(() => opacidad(page, "franjas"), ESPERA).toBeLessThan(0.5);
 
-  // Volver al cuerpo deja la cámara justo donde estaba, y la pieza con su color cuando se apaga el destello
-  await elegir(page, "Cuerpo");
-  await expect.poll(() => seVeIgualQue(page, alPrincipio), ESPERA).toBe(true);
+  // Al usar otra parte, la cámara vuelve a la vista donde se ven todas
+  await elegirDe(page, "Suela", "Crema");
+  await expect.poll(() => puntos(page), ESPERA).toBe(alPrincipio);
+  expect(await opacidad(page, "franjas")).toBe(1);
+});
+
+test("en el computador, cada línea llega a su etiqueta", async ({ page, isMobile }) => {
+  test.skip(isMobile, "En el celular hay puntos, sin líneas");
+  await abrir(page);
+
+  const etiqueta = (await page.locator("#etiqueta-cuerpo").boundingBox())!;
+  await expect(async () => {
+    const puntos = await linea(page, "cuerpo").locator("polyline").getAttribute("points");
+    const [x, y] = puntos!.split(" ")[0].split(",").map(Number);
+    expect(x).toBeCloseTo(etiqueta.x, 0);
+    expect(y).toBeCloseTo(etiqueta.y + 14, 0);
+  }).toPass();
 });
 
 test("la parte bajo el mouse se resalta", async ({ page, isMobile }) => {

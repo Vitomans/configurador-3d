@@ -9,8 +9,8 @@ import { COLORES, LARGO_MAXIMO_TEXTO } from "./opciones";
  * Deja el texto como se imprime: en mayúsculas, solo letras (con la Ñ) y números, y con 3
  * caracteres como máximo. Por ejemplo "v.m!" → "VM".
  *
- * Se usa al escribir en el panel y al leer el link: así un link escrito a mano termina
- * igual que si se hubiera escrito en el panel.
+ * Se usa al escribir en el campo y al leer el link: así un link escrito a mano termina
+ * igual que si se hubiera escrito en el campo.
  */
 export function limpiarTexto(valor: string): string {
   return valor
